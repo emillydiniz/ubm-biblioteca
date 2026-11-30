@@ -6,13 +6,28 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
+import biblioteca.model.Acervo;
+import biblioteca.model.Jornal;
+import biblioteca.model.Livro;
+import biblioteca.model.Midia;
+import biblioteca.model.Revista;
+import biblioteca.model.Usuario;
+import biblioteca.repository.RepositorioAcervo;
+import biblioteca.repository.RepositorioUsuarios;
+import biblioteca.service.BibliotecaService;
+import biblioteca.ui.MenuBiblioteca;
+
 public class Principal {
     public static void main(String[] args) {
-        RepositorioAcervo repositorio = new RepositorioAcervo(Path.of("dados", "acervo.csv"));
-        Acervo acervo = carregarOuCriar(repositorio);
-        Map<String, Usuario> usuarios = criarUsuarios();
+        RepositorioAcervo repositorioAcervo = new RepositorioAcervo(Path.of("dados", "acervo.csv"));
+        RepositorioUsuarios repositorioUsuarios = new RepositorioUsuarios(Path.of("dados", "usuarios.csv"));
 
-        MenuBiblioteca menu = new MenuBiblioteca(acervo, usuarios, repositorio);
+        Acervo acervo = carregarOuCriar(repositorioAcervo);
+        Map<String, Usuario> usuarios = carregarOuCriarUsuarios(repositorioUsuarios);
+
+        BibliotecaService servico = new BibliotecaService(acervo, usuarios, repositorioAcervo, repositorioUsuarios);
+        MenuBiblioteca menu = new MenuBiblioteca(servico);
+        
         menu.executar();
     }
 
@@ -29,6 +44,21 @@ public class Principal {
         Acervo acervo = criarAcervoInicial();
         System.out.println("Primeira execucao: acervo inicial com " + acervo.tamanho() + " itens");
         return acervo;
+    }
+
+    private static Map<String, Usuario> carregarOuCriarUsuarios(RepositorioUsuarios repositorio) {
+        if (repositorio.existe()) {
+            try {
+                Map<String, Usuario> usuarios = repositorio.carregar();
+                System.out.println("Usuarios carregados de " + repositorio.getArquivo().getFileName() + ": " + usuarios.size() + " usuarios");
+                return usuarios;
+            } catch (IOException e) {
+                System.out.println("Erro ao ler o arquivo de usuarios: " + e.getMessage());
+            }
+        }
+        Map<String, Usuario> usuarios = criarUsuariosIniciais();
+        System.out.println("Primeira execucao: cadastro inicial com " + usuarios.size() + " usuarios");
+        return usuarios;
     }
 
     private static Acervo criarAcervoInicial() {
@@ -51,7 +81,7 @@ public class Principal {
         return acervo;
     }
 
-    private static Map<String, Usuario> criarUsuarios() {
+    private static Map<String, Usuario> criarUsuariosIniciais() {
         Usuario u1 = new Usuario("Ana Souza", "2026101", "Engenharia de Software", "ana.souza@aluno.ubm.br");
         Usuario u2 = new Usuario("Bruno Lima", "2026102", "Sistemas de Informacao");
         u2.setEmail("bruno.lima@aluno.ubm.br");
