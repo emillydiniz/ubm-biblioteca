@@ -1,11 +1,16 @@
 package biblioteca;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> {
+    public static final String SEPARADOR = ";";
+
     private final String titulo;
     private final int anoPublicacao;
     private StatusItem status;
+    private LocalDate dataDevolucaoPrevista;
     private static int totalItens = 0;
 
     public ItemAcervo(String titulo) {
@@ -30,33 +35,80 @@ public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> 
     @Override
     public abstract int calcularPrazoDevolucao();
 
+    public abstract String camposDaLinha();
+
     @Override
     public boolean isDisponivel() {
         return status == StatusItem.DISPONIVEL;
     }
 
     @Override
-    public void emprestar() {
-        if (isDisponivel()) {
-            this.status = StatusItem.EMPRESTADO;
+    public boolean estaDisponivel() {
+        return isDisponivel();
+    }
+
+    @Override
+    public void emprestar(Usuario usuario) {
+        emprestar(usuario, LocalDate.now());
+    }
+
+    public void emprestar(Usuario usuario, LocalDate dataEmprestimo) {
+        if (!status.permiteEmprestimo()) {
+            System.out.println(titulo + ": indisponivel (" + status.getDescricao() + ")");
+            return;
         }
+        status = StatusItem.EMPRESTADO;
+        dataDevolucaoPrevista = dataEmprestimo.plusDays(calcularPrazoDevolucao());
+        System.out.println(titulo + " emprestado a " + usuario.getNome() + " por " + calcularPrazoDevolucao() + " dias (devolver ate " + Datas.formatar(dataDevolucaoPrevista) + ")");
     }
 
     @Override
     public void devolver() {
-        this.status = StatusItem.DISPONIVEL;
+        devolver(LocalDate.now());
+    }
+
+    public void devolver(LocalDate dataDevolucao) {
+        long atraso = diasDeAtraso(dataDevolucao);
+        status = StatusItem.DISPONIVEL;
+        dataDevolucaoPrevista = null;
+        if (atraso > 0) {
+            System.out.println(titulo + " devolvido com " + atraso + " dia(s) de atraso");
+        } else {
+            System.out.println(titulo + " devolvido");
+        }
+    }
+
+    public long diasDeAtraso(LocalDate data) {
+        if (dataDevolucaoPrevista == null || !data.isAfter(dataDevolucaoPrevista)) {
+            return 0;
+        }
+        return ChronoUnit.DAYS.between(dataDevolucaoPrevista, data);
     }
 
     public void registrarExtravio() {
-        this.status = StatusItem.EXTRAVIADO;
+        status = StatusItem.EXTRAVIADO;
+        dataDevolucaoPrevista = null;
         System.out.println(titulo + " registrado como extraviado");
     }
 
     public void exibirFicha() {
-        System.out.println("Tipo    : " + getTipo());
+        System.out.println("--- " + getTipo() + " ---");
         System.out.println("Titulo  : " + titulo);
         System.out.println("Ano     : " + anoPublicacao);
         System.out.println("Status  : " + status.getDescricao());
+        if (dataDevolucaoPrevista != null) {
+            System.out.println("Devolver: " + Datas.formatar(dataDevolucaoPrevista));
+        }
+    }
+
+    public String paraLinha() {
+        String devolucao = (dataDevolucaoPrevista == null) ? "" : dataDevolucaoPrevista.toString();
+        return getTipo() + SEPARADOR + titulo + SEPARADOR + anoPublicacao + SEPARADOR + status.name() + SEPARADOR + devolucao + SEPARADOR + camposDaLinha();
+    }
+
+    void restaurarSituacao(StatusItem status, LocalDate dataDevolucaoPrevista) {
+        this.status = status;
+        this.dataDevolucaoPrevista = dataDevolucaoPrevista;
     }
 
     @Override
@@ -100,6 +152,10 @@ public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> 
 
     public StatusItem getStatus() {
         return status;
+    }
+
+    public LocalDate getDataDevolucaoPrevista() {
+        return dataDevolucaoPrevista;
     }
 
     public static int getTotalItens() {

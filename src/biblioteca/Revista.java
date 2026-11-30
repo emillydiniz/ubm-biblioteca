@@ -17,7 +17,12 @@ public class Revista extends ItemAcervo {
 
     @Override
     public int calcularPrazoDevolucao() {
-        return 7; // Prazo padrão
+        return 7;
+    }
+
+    @Override
+    public String camposDaLinha() {
+        return edicao + SEPARADOR + periodicidade;
     }
 
     @Override

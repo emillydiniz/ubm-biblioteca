@@ -21,6 +21,11 @@ public class Midia extends ItemAcervo {
     }
 
     @Override
+    public String camposDaLinha() {
+        return formato + SEPARADOR + duracaoMinutos;
+    }
+
+    @Override
     public void exibirFicha() {
         super.exibirFicha();
         System.out.println("Formato : " + formato);
