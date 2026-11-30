@@ -1,17 +1,66 @@
 package biblioteca;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class Principal {
     public static void main(String[] args) {
         Livro l1 = new Livro("Dom Casmurro", "Machado de Assis", 1899);
-        Livro l2 = new Livro("O Cortico", "Aluisio Azevedo");
-        l2.setAnoPublicacao(1890);
+        Livro l2 = new Livro("O Cortico", "Aluisio Azevedo", 1890);
         l2.setNumeroPaginas(304);
+        Livro l3 = new Livro("Memorias Postumas de Bras Cubas", "Machado de Assis", 1881, 368);
 
+        Revista r1 = new Revista("Revista UBM Ciencia", 2026, 12, "Semestral");
+        Midia m1 = new Midia("Central do Brasil", 1998, "DVD", 113);
+        Jornal j1 = new Jornal("Jornal de Barra Mansa", 2026, "28/08/2026", "Cidades");
+
+        Acervo acervo = new Acervo();
+        acervo.adicionar(l1);
+        acervo.adicionar(l2);
+        acervo.adicionar(l3);
+        acervo.adicionar(r1);
+        acervo.adicionar(m1);
+        acervo.adicionar(j1);
+
+        Map<String, Usuario> usuarios = new HashMap<>();
         Usuario u1 = new Usuario("Ana Souza", "2026101", "Engenharia de Software", "ana.souza@aluno.ubm.br");
+        Usuario u2 = new Usuario("Bruno Lima", "2026102", "Sistemas de Informacao");
+        u2.setEmail("bruno.lima@aluno.ubm.br");
+        usuarios.put(u1.getMatricula(), u1);
+        usuarios.put(u2.getMatricula(), u2);
 
-        System.out.println("=== UBM Biblioteca - catalogo inicial ===");
-        System.out.println(l1.getTitulo() + " - " + l1.getAutor() + " (" + l1.getAnoPublicacao() + ")");
-        System.out.println(l2.getTitulo() + " - " + l2.getAutor() + " (" + l2.getAnoPublicacao() + ")");
-        System.out.println("Leitor: " + u1.getNome() + " [" + u1.getMatricula() + "]");
+        System.out.println("=== Validacao ===");
+        try {
+            new Livro("", "Autor desconhecido", 2020);
+            System.out.println("Esta linha nunca e impressa");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Cadastro recusado: " + e.getMessage());
+        } finally {
+            System.out.println("Itens criados: " + ItemAcervo.getTotalItens());
+        }
+
+        System.out.println("=== Emprestimos pelo acervo ===");
+        try {
+            acervo.emprestar("Quincas Borba", u1);
+        } catch (ItemNaoEncontradoException | ItemIndisponivelException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+
+        try {
+            acervo.emprestar("Dom Casmurro", u1);
+            acervo.emprestar("Dom Casmurro", u2);
+            System.out.println("Esta linha nunca e impressa");
+        } catch (ItemNaoEncontradoException | ItemIndisponivelException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+
+        try {
+            acervo.devolver("Dom Casmurro");
+        } catch (ItemNaoEncontradoException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+
+        MenuBiblioteca menu = new MenuBiblioteca(acervo, usuarios);
+        menu.executar();
     }
 }

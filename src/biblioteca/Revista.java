@@ -2,7 +2,7 @@ package biblioteca;
 
 public class Revista extends ItemAcervo {
     private int edicao;
-    private String periodicidade; // "Mensal", "Trimestral", "Semestral"
+    private String periodicidade;
 
     public Revista(String titulo, int ano, int edicao, String periodicidade) {
         super(titulo, ano);
@@ -10,12 +10,18 @@ public class Revista extends ItemAcervo {
         this.periodicidade = periodicidade;
     }
 
-    // calcularPrazoDevolucao() NAO é sobrescrito de propósito:
-    // revista usa o prazo padrão da biblioteca (7 dias), herdado.
+    @Override
+    public String getTipo() {
+        return "Revista";
+    }
+
+    @Override
+    public int calcularPrazoDevolucao() {
+        return 7; // Prazo padrão
+    }
 
     @Override
     public void exibirFicha() {
-        System.out.println("--- Revista ---");
         super.exibirFicha();
         System.out.println("Edicao  : " + edicao);
         System.out.println("Period. : " + periodicidade);

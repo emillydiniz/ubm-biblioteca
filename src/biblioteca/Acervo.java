@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -26,13 +27,43 @@ public class Acervo {
         return itens.size();
     }
 
-    public ItemAcervo buscarPorTitulo(String titulo) {
+    public ItemAcervo buscarPorTitulo(String titulo) throws ItemNaoEncontradoException {
         for (ItemAcervo item : itens) {
             if (item.getTitulo().equalsIgnoreCase(titulo)) {
                 return item;
             }
         }
-        return null;
+        throw new ItemNaoEncontradoException(titulo);
+    }
+
+    public void emprestar(String titulo, Usuario usuario)
+            throws ItemNaoEncontradoException, ItemIndisponivelException {
+        ItemAcervo item = buscarPorTitulo(titulo);
+        if (!item.estaDisponivel()) {
+            throw new ItemIndisponivelException(item);
+        }
+        item.emprestar(usuario);
+    }
+
+    public void devolver(String titulo) throws ItemNaoEncontradoException {
+        buscarPorTitulo(titulo).devolver();
+    }
+
+    public void registrarExtravio(String titulo) throws ItemNaoEncontradoException {
+        buscarPorTitulo(titulo).registrarExtravio();
+    }
+
+    public int removerExtraviados() {
+        int removidos = 0;
+        Iterator<ItemAcervo> it = itens.iterator();
+        while (it.hasNext()) {
+            ItemAcervo item = it.next();
+            if (item.getStatus() == StatusItem.EXTRAVIADO) {
+                it.remove();
+                removidos++;
+            }
+        }
+        return removidos;
     }
 
     public void ordenarPorTitulo() {

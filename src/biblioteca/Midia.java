@@ -11,13 +11,17 @@ public class Midia extends ItemAcervo {
     }
 
     @Override
+    public String getTipo() {
+        return "Midia";
+    }
+
+    @Override
     public int calcularPrazoDevolucao() {
-        return 3; // prazo de 3 dias para mídias
+        return 3;
     }
 
     @Override
     public void exibirFicha() {
-        System.out.println("--- Midia ---");
         super.exibirFicha();
         System.out.println("Formato : " + formato);
         System.out.println("Duracao : " + duracaoMinutos + " min");

@@ -1,35 +1,43 @@
 package biblioteca;
 
-public class Livro {
-    private String titulo;
+public class Livro extends ItemAcervo {
     private String autor;
-    private int anoPublicacao;
     private int numeroPaginas;
 
     public Livro(String titulo, String autor) {
-        this.titulo = titulo;
+        super(titulo);
         this.autor = autor;
     }
 
     public Livro(String titulo, String autor, int ano) {
-        this(titulo, autor); // encadeia: reaproveita o construtor de cima
-        this.anoPublicacao = ano;
+        super(titulo, ano);
+        this.autor = autor;
     }
 
-    public String getTitulo() {
-        return titulo;
+    public Livro(String titulo, String autor, int ano, int paginas) {
+        this(titulo, autor, ano);
+        this.numeroPaginas = paginas;
+    }
+
+    @Override
+    public String getTipo() {
+        return "Livro";
+    }
+
+    @Override
+    public int calcularPrazoDevolucao() {
+        return 14;
+    }
+
+    @Override
+    public void exibirFicha() {
+        super.exibirFicha();
+        System.out.println("Autor   : " + autor);
+        System.out.println("Paginas : " + numeroPaginas);
     }
 
     public String getAutor() {
         return autor;
-    }
-
-    public int getAnoPublicacao() {
-        return anoPublicacao;
-    }
-
-    public void setAnoPublicacao(int anoPublicacao) {
-        this.anoPublicacao = anoPublicacao;
     }
 
     public int getNumeroPaginas() {
